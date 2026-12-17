@@ -2,20 +2,40 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/distributed-task-mesh/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/distributed-task-mesh/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 In-memory priority-sorted task queue prototype exposed via **FastAPI** (`mesh/api.py`) for submitting and inspecting task records.
+
+## Highlights
+
+- **Focused Python codebase** — structured around `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
+- **HTTP API** — exposes `4` documented route(s) including `GET /health`.
 
 ---
 
-## Endpoints
+## Architecture
 
-- `GET /health` — Service health check
-- `POST /api/v1/tasks` — Submit a task (`name`, `priority`)
-- `GET /api/v1/tasks` — List queued/completed tasks
-- `GET /api/v1/tasks/{tid}` — Fetch a single task record
+```mermaid
+flowchart LR
+    CLI[Client / HTTP] --> API[FastAPI / App Entrypoint]
+    API --> SVC[Core Logic & Storage]
+```
 
-> **Note**: Tasks are stored in a single-process in-memory dictionary (`TaskMesh`) with simulated execution state.
+## Project layout
 
-## Quick Start
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+docker-compose.yml
+mesh/ (__init__.py, api.py, queue.py)
+pyproject.toml
+requirements.txt
+tests/ (test_mesh.py)
+```
+
+## Quick start
 
 ```bash
 pip install -r requirements.txt
@@ -28,10 +48,16 @@ uvicorn mesh.api:app --host 0.0.0.0 --port 8000
 docker compose up --build
 ```
 
-## Testing & Linting
+## API endpoints
+
+- `GET /health`
+- `POST /api/v1/tasks`
+- `GET /api/v1/tasks`
+- `GET /api/v1/tasks/{tid}`
+
+## Testing
 
 ```bash
-pip install -r requirements.txt pytest ruff httpx
 ruff check .
 pytest -v tests/
 ```

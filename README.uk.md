@@ -2,18 +2,38 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/distributed-task-mesh/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/distributed-task-mesh/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Прототип пріоритетної черги завдань у пам’яті на **FastAPI** (`mesh/api.py`) для постановки та перегляду завдань.
+
+## Ключові особливості
+
+- **Чітка структура на Python** — основні компоненти зосереджені в `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Автоматична перевірка** — локальні тести та GitHub Actions CI.
+- **HTTP API** — надає `4` маршрутів, зокрема `GET /health`.
 
 ---
 
-## Ендпоїнти
+## Архітектура
 
-- `GET /health` — Перевірка стану сервісу
-- `POST /api/v1/tasks` — Створити завдання (`name`, `priority`)
-- `GET /api/v1/tasks` — Отримати список завдань
-- `GET /api/v1/tasks/{tid}` — Переглянути деталі завдання
+```mermaid
+flowchart LR
+    CLI[Клієнт / HTTP] --> API[FastAPI / Точка входу]
+    API --> SVC[Основна логіка та сховище]
+```
 
-> **Примітка**: Завдання зберігаються в однопроцесному словнику в пам’яті (`TaskMesh`) зі змодельованим виконанням.
+## Структура проєкту
+
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+docker-compose.yml
+mesh/ (__init__.py, api.py, queue.py)
+pyproject.toml
+requirements.txt
+tests/ (test_mesh.py)
+```
 
 ## Швидкий старт
 
@@ -28,10 +48,16 @@ uvicorn mesh.api:app --host 0.0.0.0 --port 8000
 docker compose up --build
 ```
 
-## Тестування та лінтинг
+## Ендпоїнти API
+
+- `GET /health`
+- `POST /api/v1/tasks`
+- `GET /api/v1/tasks`
+- `GET /api/v1/tasks/{tid}`
+
+## Тестування
 
 ```bash
-pip install -r requirements.txt pytest ruff httpx
 ruff check .
 pytest -v tests/
 ```
